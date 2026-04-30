@@ -53,3 +53,25 @@ def test_deep_seek_model_profile():
     provider = DeepSeekProvider(api_key='api-key')
     model = OpenAIChatModel('deepseek-r1', provider=provider)
     assert model.profile.json_schema_transformer == OpenAIJsonSchemaTransformer
+
+
+def test_deep_seek_model_profile_v4():
+    provider = DeepSeekProvider(api_key='api-key')
+
+    # Test deepseek-v4-flash
+    model_flash = OpenAIChatModel('deepseek-v4-flash', provider=provider)
+    assert model_flash.profile.json_schema_transformer == OpenAIJsonSchemaTransformer
+    assert model_flash.profile.openai_supports_tool_choice_required is False
+
+    # Test deepseek-v4-pro
+    model_pro = OpenAIChatModel('deepseek-v4-pro', provider=provider)
+    assert model_pro.profile.json_schema_transformer == OpenAIJsonSchemaTransformer
+    assert model_pro.profile.openai_supports_tool_choice_required is False
+
+    # Test deepseek-chat still supports tool_choice
+    model_chat = OpenAIChatModel('deepseek-chat', provider=provider)
+    assert model_chat.profile.openai_supports_tool_choice_required is True
+
+    # Test deepseek-reasoner does not support tool_choice
+    model_reasoner = OpenAIChatModel('deepseek-reasoner', provider=provider)
+    assert model_reasoner.profile.openai_supports_tool_choice_required is False
