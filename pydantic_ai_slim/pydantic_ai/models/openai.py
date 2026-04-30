@@ -2909,6 +2909,9 @@ class OpenAIResponsesStreamedResponse(StreamedResponse):
                     self._usage += self._map_usage(chunk.response)
 
                 elif isinstance(chunk, responses.ResponseOutputItemAddedEvent):
+                    # Guard against malformed chunks where item=None (#5165)
+                    if chunk.item is None:  # pragma: no cover
+                        continue
                     if isinstance(chunk.item, responses.ResponseFunctionToolCall):
                         yield self._parts_manager.handle_tool_call_part(
                             vendor_part_id=chunk.item.id,
